@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Поиск{% endblock %}
+
+{% block content %}
+<div class="main-layout">
+    <aside class="main-sidebar">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-folder"></i> Разделы</h5>
+                <ul class="nav flex-column">
+                    {% for section in get_sections() %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('content.section', section_id=section.id) }}">
+                            <i class="bi bi-folder"></i> {{ section.title }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </aside>
+    <main class="main-content">
+        <h1><i class="bi bi-search"></i> Поиск</h1>
+        <hr>
+
+        <form action="{{ url_for('content.search') }}" method="get" class="mb-4">
+            <div class="input-group">
+                <input type="text" name="q" class="form-control" placeholder="Введите запрос..." value="{{ query }}">
+                <button type="submit" class="btn btn-primary">Найти</button>
+            </div>
+        </form>
+
+        {% if query %}
+            {% if results %}
+            <h3>Результаты поиска "{{ query }}"</h3>
+
+            {% if results.sections %}
+            <h4 class="mt-3">Разделы</h4>
+            <div class="list-group mb-4">
+                {% for section in results.sections %}
+                <a href="{{ url_for('content.section', section_id=section.id) }}" class="list-group-item">
+                    <i class="bi bi-folder"></i> {{ section.title }}
+                    {% if section.description %}
+                    <small class="text-muted d-block">{{ section.description }}</small>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if results.topics %}
+            <h4 class="mt-3">Темы</h4>
+            <div class="list-group mb-4">
+                {% for topic in results.topics %}
+                <a href="{{ url_for('content.topic', topic_id=topic.id) }}" class="list-group-item">
+                    <i class="bi bi-file-text"></i> {{ topic.title }}
+                    <small class="text-muted d-block">Раздел: {{ topic.section.title }}</small>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="alert alert-info">
+                По запросу "{{ query }}" ничего не найдено
+            </div>
+            {% endif %}
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

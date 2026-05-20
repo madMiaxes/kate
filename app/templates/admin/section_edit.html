@@ -1,0 +1,56 @@
+{% extends "base_no_sidebar.html" %}
+
+{% block title %}Редактирование раздела{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <h5><i class="bi bi-gear"></i> Админка</h5>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.index') }}"><i class="bi bi-house"></i> Обзор</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Пользователи</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.stats') }}"><i class="bi bi-graph-up"></i> Статистика</a></li>
+        </ul>
+        <hr class="my-3">
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('content.index') }}"><i class="bi bi-box-arrow-left"></i> Вернуться на сайт</a></li>
+        </ul>
+    </aside>
+    <main class="admin-main">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.index') }}">Админка</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.section_view', section_id=section.id) }}">{{ section.title }}</a></li>
+                <li class="breadcrumb-item active">Редактирование</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-pencil"></i> Редактирование раздела</h1>
+            <a href="{{ url_for('admin.section_view', section_id=section.id) }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> К разделу
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <form action="{{ url_for('admin.edit_section', section_id=section.id) }}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" name="title" class="form-control" value="{{ section.title }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea name="description" class="form-control" rows="3">{{ section.description or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Порядок</label>
+                        <input type="number" name="order_index" class="form-control" value="{{ section.order_index }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check"></i> Сохранить</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

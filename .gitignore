@@ -1,0 +1,48 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+ENV/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+
+# PyInstaller
+*.spec
+*.manifest
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database (local development)
+instance/
+*.db
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+
+# Uploads
+app/uploads/*
+!app/uploads/.gitkeep
+
+# Temporary files
+*.tmp
+temp/

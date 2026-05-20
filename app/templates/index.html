@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Электронное учебное пособие{% endblock %}
+
+{% block content %}
+<div class="main-layout">
+    <aside class="main-sidebar">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-folder"></i> Разделы</h5>
+                <ul class="nav flex-column">
+                    {% for section in get_sections() %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('content.section', section_id=section.id) }}">
+                            <i class="bi bi-folder"></i>
+                            <span>{{ section.title }}</span>
+                            <span class="badge bg-light text-dark ms-auto">{{ section.topics.count() }}</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% if current_user.is_authenticated %}
+                <h5 class="mt-4 mb-3"><i class="bi bi-lightning"></i> Быстрый доступ</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.profile') }}">
+                            <i class="bi bi-bookmark"></i> Мои закладки
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('content.search') }}">
+                            <i class="bi bi-search"></i> Поиск
+                        </a>
+                    </li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="jumbotron mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-6 mb-2">Добро пожаловать!</h1>
+                    <p class="text-secondary mb-0">Изучайте материалы, проходите тесты и отслеживайте свой прогресс в удобном электронном учебном пособии.</p>
+                </div>
+                {% if not current_user.is_authenticated %}
+                <div class="col-md-4 text-md-end">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+                        <i class="bi bi-person-plus"></i> Зарегистрироваться
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">
+                        <i class="bi bi-box-arrow-in-right"></i> Войти
+                    </a>
+                </div>
+                {% else %}
+                <div class="col-md-4 text-md-end">
+                    <a href="{{ url_for('auth.profile') }}" class="btn btn-primary">
+                        <i class="bi bi-person"></i> Мой профиль
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <h2 class="mb-3">
+            <i class="bi bi-folder-fill text-primary"></i> Разделы
+        </h2>
+
+        <div class="row g-4">
+            {% for section in sections %}
+            <div class="col-md-6">
+                <a href="{{ url_for('content.section', section_id=section.id) }}" class="text-decoration-none">
+                    <div class="card h-100 card-hover">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-primary bg-opacity-10 rounded-3 p-3 me-3">
+                                    <i class="bi bi-folder text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-1">{{ section.title }}</h5>
+                                    {% if section.description %}
+                                    <p class="text-secondary mb-2 small">{{ section.description[:80] }}{% if section.description|length > 80 %}...{% endif %}</p>
+                                    {% endif %}
+                                    <span class="badge bg-light text-dark">
+                                        <i class="bi bi-file-text"></i> {{ section.topics.count() }} тем
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-0">
+                            <span class="text-primary small fw-medium">
+                                Открыть раздел <i class="bi bi-arrow-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if current_user.is_authenticated and recent_topics %}
+        <h2 class="mb-3 mt-5">
+            <i class="bi bi-clock-history text-primary"></i> Недавно просмотренные
+        </h2>
+        <div class="list-group">
+            {% for topic in recent_topics %}
+            <a href="{{ url_for('content.topic', topic_id=topic.id) }}" class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="bi bi-file-text text-secondary me-2"></i>
+                        <strong>{{ topic.title }}</strong>
+                    </div>
+                    <small class="text-secondary">{{ topic.section.title }}</small>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

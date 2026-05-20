@@ -1,0 +1,92 @@
+{% extends "base_no_sidebar.html" %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <h5><i class="bi bi-gear"></i> Админка</h5>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.index') }}"><i class="bi bi-house"></i> Обзор</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Пользователи</a></li>
+            <li class="nav-item"><a class="nav-link active" href="{{ url_for('admin.stats') }}"><i class="bi bi-graph-up"></i> Статистика</a></li>
+        </ul>
+        <hr class="my-3">
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('content.index') }}"><i class="bi bi-box-arrow-left"></i> Вернуться на сайт</a></li>
+        </ul>
+    </aside>
+    <main class="admin-main">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.index') }}">Админка</a></li>
+                <li class="breadcrumb-item active">Статистика</li>
+            </ol>
+        </nav>
+
+        <h1><i class="bi bi-graph-up"></i> Статистика</h1>
+        <hr>
+
+        <div class="row mb-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-primary"><i class="bi bi-list-check"></i></div>
+                    <div class="stat-value">{{ total_progress }}</div>
+                    <div class="stat-label">Записей о прогрессе</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-success"><i class="bi bi-pencil-square"></i></div>
+                    <div class="stat-value">{{ total_tests_taken }}</div>
+                    <div class="stat-label">Тестов пройдено</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-info"><i class="bi bi-percent"></i></div>
+                    <div class="stat-value">{{ "%.1f"|format(avg_score) }}%</div>
+                    <div class="stat-label">Средний балл</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-warning"><i class="bi bi-check-circle"></i></div>
+                    <div class="stat-value">{{ passed_tests }}</div>
+                    <div class="stat-label">Зачтено</div>
+                </div>
+            </div>
+        </div>
+
+        <h3>Последние результаты тестов</h3>
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Пользователь</th>
+                            <th>Тест</th>
+                            <th>Балл</th>
+                            <th>Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in recent_results %}
+                        <tr>
+                            <td>{{ result.user.username }}</td>
+                            <td>{{ result.test.title }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if result.is_passed() else 'danger' }}">
+                                    {{ "%.0f"|format(result.score) }}%
+                                </span>
+                            </td>
+                            <td>{{ result.completed_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

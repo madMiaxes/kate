@@ -1,0 +1,127 @@
+{% extends "base_no_sidebar.html" %}
+
+{% block title %}{{ section.title }}{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <h5><i class="bi bi-gear"></i> Админка</h5>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.index') }}"><i class="bi bi-house"></i> Обзор</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Пользователи</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.stats') }}"><i class="bi bi-graph-up"></i> Статистика</a></li>
+        </ul>
+        <hr class="my-3">
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('content.index') }}"><i class="bi bi-box-arrow-left"></i> Вернуться на сайт</a></li>
+        </ul>
+    </aside>
+    <main class="admin-main">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.index') }}">Админка</a></li>
+                <li class="breadcrumb-item active">{{ section.title }}</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1><i class="bi bi-folder"></i> {{ section.title }}</h1>
+                {% if section.description %}
+                <p class="text-muted mb-0">{{ section.description }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <a href="{{ url_for('admin.edit_section', section_id=section.id) }}" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i> Редактировать
+                </a>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTopicModal">
+                    <i class="bi bi-plus"></i> Добавить тему
+                </button>
+            </div>
+        </div>
+
+        {% if topics %}
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Контент</th>
+                            <th>Тест</th>
+                            <th>Порядок</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for topic in topics %}
+                        <tr>
+                            <td>{{ topic.id }}</td>
+                            <td><strong>{{ topic.title }}</strong></td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if topic.contents.count() > 0 else 'secondary' }}">
+                                    {{ topic.contents.count() }} блоков
+                                </span>
+                            </td>
+                            <td>
+                                {% if topic.tests.first() %}
+                                <span class="badge bg-success">Есть</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Нет</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ topic.order_index }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.topic_edit', topic_id=topic.id) }}" class="btn btn-sm btn-info" title="Редактировать">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="{{ url_for('admin.delete_topic', topic_id=topic.id) }}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить тему?')" title="Удалить">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> В этом разделе пока нет тем.
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<div class="modal fade" id="addTopicModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus"></i> Добавить тему</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('admin.create_topic') }}" method="post">
+                <input type="hidden" name="section_id" value="{{ section.id }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Порядок</label>
+                        <input type="number" name="order_index" class="form-control" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,272 @@
+{% extends "base_no_sidebar.html" %}
+
+{% block title %}Редактирование темы{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <h5><i class="bi bi-gear"></i> Админка</h5>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.index') }}"><i class="bi bi-house"></i> Обзор</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Пользователи</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.stats') }}"><i class="bi bi-graph-up"></i> Статистика</a></li>
+        </ul>
+        <hr class="my-3">
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('content.index') }}"><i class="bi bi-box-arrow-left"></i> Вернуться на сайт</a></li>
+        </ul>
+    </aside>
+    <main class="admin-main">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.index') }}">Админка</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.section_view', section_id=topic.section_id) }}">{{ topic.section.title }}</a></li>
+                <li class="breadcrumb-item active">{{ topic.title }}</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-file-text"></i> {{ topic.title }}</h1>
+            <a href="{{ url_for('admin.section_view', section_id=topic.section_id) }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> К разделу
+            </a>
+        </div>
+
+        <form action="{{ url_for('admin.edit_topic', topic_id=topic.id) }}" method="post" class="card mb-4">
+            <div class="card-header"><h5 class="mb-0">Основная информация</h5></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label class="form-label">Название</label>
+                            <input type="text" name="title" class="form-control" value="{{ topic.title }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">Порядок</label>
+                            <input type="number" name="order_index" class="form-control" value="{{ topic.order_index }}">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check"></i> Сохранить</button>
+            </div>
+        </form>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Контент</h5>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addContentModal">
+                    <i class="bi bi-plus"></i> Добавить
+                </button>
+            </div>
+            <div class="card-body p-0">
+                {% if contents %}
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Тип</th>
+                            <th>Порядок</th>
+                            <th>Превью</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for content in contents %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ content.content_type }}</span></td>
+                            <td>{{ content.order_index }}</td>
+                            <td>{{ content.content_text[:80]|safe }}...</td>
+                            <td>
+                                <a href="{{ url_for('admin.edit_content', content_id=content.id) }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                                <form action="{{ url_for('admin.delete_content', content_id=content.id) }}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="p-3 text-muted">Контент не добавлен</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Тест</h5>
+                {% if not test %}
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createTestModal">
+                    <i class="bi bi-plus"></i> Создать тест
+                </button>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if test %}
+                <div class="border rounded p-3">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5>{{ test.title }}</h5>
+                            <p class="text-muted mb-1">{{ test.description }}</p>
+                            <span class="badge bg-success">Проходной: {{ test.passing_score }}%</span>
+                            <span class="badge bg-info">{{ questions|length }} вопросов</span>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('admin.edit_test', test_id=test.id) }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                            <form action="{{ url_for('admin.delete_test', test_id=test.id) }}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить тест?')"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    {% if questions %}
+                    <table class="table table-sm mt-3">
+                        <thead>
+                            <tr><th>#</th><th>Тип</th><th>Вопрос</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for q in questions %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><span class="badge bg-secondary">{{ q.question_type }}</span></td>
+                                <td>{{ q.question_text[:60] }}...</td>
+                                <td>
+                                    <a href="{{ url_for('admin.edit_question', question_id=q.id) }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                                    <form action="{{ url_for('admin.delete_question', question_id=q.id) }}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% endif %}
+                    <button class="btn btn-outline-primary btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+                        <i class="bi bi-plus"></i> Добавить вопрос
+                    </button>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">Тест не создан</p>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="addContentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus"></i> Добавить контент</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('admin.add_content', topic_id=topic.id) }}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Тип</label>
+                        <select name="content_type" class="form-control">
+                            <option value="text">Текст</option>
+                            <option value="image">Изображение</option>
+                            <option value="mixed">Текст + Изображение</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Текст (HTML)</label>
+                        <textarea name="content_text" class="form-control" rows="6"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">URL изображения</label>
+                        <input type="text" name="content_image" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Порядок</label>
+                        <input type="number" name="order_index" class="form-control" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createTestModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus"></i> Создать тест</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('admin.create_test') }}" method="post">
+                <input type="hidden" name="topic_id" value="{{ topic.id }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <input type="text" name="description" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Проходной балл (%)</label>
+                        <input type="number" name="passing_score" class="form-control" value="70">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addQuestionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus"></i> Добавить вопрос</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            {% if test %}
+            <form action="{{ url_for('admin.add_question') }}" method="post">
+                <input type="hidden" name="test_id" value="{{ test.id }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Тип вопроса</label>
+                        <select name="question_type" class="form-control" required>
+                            <option value="single">Один ответ</option>
+                            <option value="multiple">Несколько ответов</option>
+                            <option value="text">Текстовый ответ</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Вопрос</label>
+                        <textarea name="question_text" class="form-control" rows="2" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Варианты (один на строку, для single/multiple)</label>
+                        <textarea name="options" class="form-control" rows="4"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Правильный ответ</label>
+                        <textarea name="correct_answer" class="form-control" rows="2" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Порядок</label>
+                        <input type="number" name="order_index" class="form-control" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

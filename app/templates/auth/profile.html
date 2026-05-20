@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль - {{ current_user.username }}{% endblock %}
+
+{% block content %}
+<div class="main-layout">
+    <aside class="main-sidebar">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-folder"></i> Разделы</h5>
+                <ul class="nav flex-column">
+                    {% for section in get_sections() %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('content.section', section_id=section.id) }}">
+                            <i class="bi bi-folder"></i> {{ section.title }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </aside>
+    <main class="main-content">
+        <h1><i class="bi bi-person"></i> Профиль: {{ current_user.username }}</h1>
+        <hr>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header">Информация</div>
+                    <div class="card-body">
+                        <p><strong>Email:</strong> {{ current_user.email }}</p>
+                        <p><strong>Роль:</strong> {{ current_user.role }}</p>
+                        <p><strong>Дата регистрации:</strong> {{ current_user.created_at.strftime('%d.%m.%Y') }}</p>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">Статистика</div>
+                    <div class="card-body">
+                        <p><i class="bi bi-check-circle text-success"></i> Пройдено тем: {{ progress_count }}</p>
+                        <p><i class="bi bi-bookmark text-warning"></i> Закладок: {{ bookmarked_topics|length }}</p>
+                        <p><i class="bi bi-pencil text-info"></i> Тестов пройдено: {{ test_results|length }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <h3><i class="bi bi-bookmark"></i> Закладки</h3>
+                {% if bookmarked_topics %}
+                <div class="list-group mb-4">
+                    {% for bookmark in bookmarked_topics %}
+                    <a href="{{ url_for('content.topic', topic_id=bookmark.topic_id) }}" class="list-group-item">
+                        {{ bookmark.topic.title }}
+                        <small class="text-muted"> - {{ bookmark.topic.section.title }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">У вас пока нет закладок</p>
+                {% endif %}
+
+                <h3 class="mt-4"><i class="bi bi-pencil"></i> Последние результаты тестов</h3>
+                {% if test_results %}
+                <table class="table">
+                    <thead>
+                        <tr><th>Тест</th><th>Балл</th><th>Дата</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for result in test_results %}
+                        <tr>
+                            <td>{{ result.test.title }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if result.is_passed() else 'danger' }}">
+                                    {{ "%.0f"|format(result.score) }}%
+                                </span>
+                            </td>
+                            <td>{{ result.completed_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted">Вы пока не проходили тесты</p>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

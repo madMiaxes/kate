@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Результаты теста{% endblock %}
+
+{% block content %}
+<div class="main-layout">
+    <aside class="main-sidebar">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-folder"></i> Разделы</h5>
+                <ul class="nav flex-column">
+                    {% for section in get_sections() %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('content.section', section_id=section.id) }}">
+                            <i class="bi bi-folder"></i> {{ section.title }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="card">
+            <div class="card-header {{ 'bg-success' if result.is_passed() else 'bg-danger' }} text-white">
+                <h3><i class="bi bi-{{ 'check-circle' if result.is_passed() else 'x-circle' }}"></i> Результаты теста</h3>
+            </div>
+            <div class="card-body text-center">
+                <h1 class="display-1">{{ "%.0f"|format(result.score) }}%</h1>
+                <p class="lead">
+                    {% if result.is_passed() %}
+                    <span class="text-success">Тест пройден!</span>
+                    {% else %}
+                    <span class="text-danger">Тест не пройден. Минимальный порог: {{ result.test.passing_score }}%</span>
+                    {% endif %}
+                </p>
+                <p>Правильных ответов: {{ correct_count }} из {{ total_count }}</p>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h4>Детализация ответов</h4>
+            </div>
+            <div class="card-body">
+                {% for question in questions %}
+                <div class="mb-4 p-3 border rounded">
+                    <h5>{{ loop.index }}. {{ question.question_text }}</h5>
+                    {% set answer = answers.get(question.id|string) %}
+                    {% if answer %}
+                        {% if answer.is_correct %}
+                        <div class="alert alert-success"><i class="bi bi-check-circle"></i> Правильно</div>
+                        {% else %}
+                        <div class="alert alert-danger"><i class="bi bi-x-circle"></i> Неправильно</div>
+                        {% endif %}
+                        <p><strong>Ваш ответ:</strong> {{ answer.user or 'Нет ответа' }}</p>
+                        <p><strong>Правильный ответ:</strong> {{ answer.correct }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('content.topic', topic_id=result.test.topic_id) }}" class="btn btn-primary">
+                Вернуться к теме
+            </a>
+            <a href="{{ url_for('test.take_test', test_id=test.id) }}" class="btn btn-outline-secondary">
+                Пройти заново
+            </a>
+        </div>
+    </main>
+</div>
+{% endblock %}

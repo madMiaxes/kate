@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}{{ topic.title }}{% endblock %}
+
+{% block content %}
+<div class="main-layout">
+    <aside class="main-sidebar">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-folder"></i> Разделы</h5>
+                <ul class="nav flex-column">
+                    {% for section in get_sections() %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('content.section', section_id=section.id) }}">
+                            <i class="bi bi-folder"></i> {{ section.title }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </aside>
+    <main class="main-content">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('content.index') }}">Главная</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('content.section', section_id=topic.section_id) }}">{{ topic.section.title }}</a></li>
+                <li class="breadcrumb-item active">{{ topic.title }}</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>{{ topic.title }}</h1>
+            <div class="btn-group">
+                {% if prev_topic %}
+                <a href="{{ url_for('content.topic', topic_id=prev_topic.id) }}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                {% endif %}
+                {% if next_topic %}
+                <a href="{{ url_for('content.topic', topic_id=next_topic.id) }}" class="btn btn-primary">
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if current_user.is_authenticated %}
+        <div class="mb-3 d-flex gap-2">
+            <form action="{{ url_for('content.bookmark', topic_id=topic.id) }}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-{{ 'warning' if is_bookmarked else 'outline-warning' }}">
+                    <i class="bi bi-bookmark{{ '-fill' if is_bookmarked else '' }}"></i>
+                    {{ 'Убрать из закладок' if is_bookmarked else 'В закладки' }}
+                </button>
+            </form>
+            {% if topic_progress %}
+            <span class="badge bg-{{ 'success' if topic_progress.completed else 'info' }} align-self-center">
+                Прогресс: {{ topic_progress.progress_percent }}%
+            </span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="topic-content">
+            {% for content in contents %}
+                {% if content.content_type == 'text' %}
+                <div class="card mb-3">
+                    <div class="card-body">{{ content.content_text|safe }}</div>
+                </div>
+                {% elif content.content_type == 'image' and content.content_image %}
+                <div class="card mb-3 text-center">
+                    <div class="card-body">
+                        <img src="{{ content.content_image }}" alt="Image" class="img-fluid" style="max-height: 400px;">
+                    </div>
+                </div>
+                {% elif content.content_type == 'mixed' %}
+                <div class="card mb-3">
+                    <div class="row g-0">
+                        {% if content.content_image %}
+                        <div class="col-md-4">
+                            <img src="{{ content.content_image }}" alt="Image" class="img-fluid rounded-start">
+                        </div>
+                        {% endif %}
+                        <div class="col-md-{{ 8 if content.content_image else 12 }}">
+                            <div class="card-body">{{ content.content_text|safe }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if contents|length == 0 %}
+        <div class="alert alert-warning">Контент для этой темы еще не добавлен.</div>
+        {% endif %}
+
+        {% if test %}
+        <div class="card bg-light mb-4">
+            <div class="card-body text-center">
+                <h5><i class="bi bi-pencil-square"></i> Тест по теме</h5>
+                <p class="text-muted">{{ test.description or 'Проверьте свои знания' }}</p>
+                <a href="{{ url_for('test.take_test', test_id=test.id) }}" class="btn btn-success">
+                    Пройти тест
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-between mt-4">
+            {% if prev_topic %}
+            <a href="{{ url_for('content.topic', topic_id=prev_topic.id) }}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> {{ prev_topic.title }}
+            </a>
+            {% else %}
+            <span></span>
+            {% endif %}
+            {% if next_topic %}
+            <a href="{{ url_for('content.topic', topic_id=next_topic.id) }}" class="btn btn-primary">
+                {{ next_topic.title }} <i class="bi bi-arrow-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </main>
+</div>
+{% endblock %}
